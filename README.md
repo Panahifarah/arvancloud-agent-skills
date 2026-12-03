@@ -48,16 +48,27 @@ claude mcp add-json --scope user arvancloud \
 Optional header `X-Mcp-Toolsets` selects tool groups (for example `all`, or `logs`).
 
 ### 2. Skills
-With the [`skills`](https://www.npmjs.com/package/skills) CLI:
-```sh
-npx skills add https://src.panahifar.ir/ahp/arvancloud-agent-skills.git --skill '*' --global
+Pick one. Restart the agent afterwards; the skills load automatically from their descriptions.
+
+**Claude Code plugin** (updates with `/plugin`):
 ```
-Or by hand for Claude Code:
+/plugin marketplace add Panahifarah/arvancloud-agent-skills
+/plugin install arvancloud-agent-skills@arvancloud-agent-skills
+```
+
+**Any agent** (Claude Code, Codex, Cursor, Cline and others) with the [`skills`](https://www.npmjs.com/package/skills) CLI:
 ```sh
-git clone https://src.panahifar.ir/ahp/arvancloud-agent-skills.git
+npx skills add Panahifarah/arvancloud-agent-skills --skill '*' --global
+```
+
+**By hand** (pin a release tag for reproducible installs):
+```sh
+git clone --branch v0.1.0 https://github.com/Panahifarah/arvancloud-agent-skills.git
 mkdir -p ~/.claude/skills && cp -r arvancloud-agent-skills/skills/* ~/.claude/skills/
 ```
-Restart the agent; the skills load automatically from their descriptions.
+
+Sources: [GitHub](https://github.com/Panahifarah/arvancloud-agent-skills) (releases) and
+[Gitea](https://src.panahifar.ir/ahp/arvancloud-agent-skills) (primary). Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 Issues and pull requests are welcome. When a tool changes upstream, update the skill and state which server version you checked against.

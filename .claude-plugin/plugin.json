@@ -1,0 +1,13 @@
+{
+  "name": "arvancloud-agent-skills",
+  "version": "0.1.0",
+  "description": "Unofficial AI agent skills for ArvanCloud (MCP): CDN/DNS, IaaS, Object Storage, DBaaS, Logs and Billing, with production-safe defaults.",
+  "author": {
+    "name": "Amir Husayn Panahifar",
+    "url": "https://github.com/Panahifarah"
+  },
+  "homepage": "https://github.com/Panahifarah/arvancloud-agent-skills",
+  "repository": "https://github.com/Panahifarah/arvancloud-agent-skills",
+  "license": "CC-BY-4.0",
+  "keywords": ["arvancloud", "mcp", "skills", "cdn", "dns", "iaas", "object-storage"]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "arvancloud-agent-skills",
+  "owner": {
+    "name": "Amir Husayn Panahifar",
+    "url": "https://github.com/Panahifarah"
+  },
+  "metadata": {
+    "description": "Unofficial AI agent skills for ArvanCloud (MCP).",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "arvancloud-agent-skills",
+      "source": "./",
+      "description": "Unofficial AI agent skills for ArvanCloud (MCP): CDN/DNS, IaaS, Object Storage, DBaaS, Logs and Billing.",
+      "version": "0.1.0",
+      "license": "CC-BY-4.0",
+      "category": "cloud"
+    }
+  ]
+}
