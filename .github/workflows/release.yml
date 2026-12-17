@@ -1,0 +1,70 @@
+name: Release
+
+# A pushed version tag publishes a GitHub release.
+# Run it by hand to publish the release of a tag that already exists.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing version tag, e.g. v0.1.0"
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Check the tag
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+){2,3}(-[0-9A-Za-z.]+)?$ ]] || { echo "::error::'$TAG' is not a version tag"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check manifests and skills
+        run: |
+          set -euo pipefail
+          version="$(jq -er .version .claude-plugin/plugin.json)"
+          jq -e --arg v "$version" 'all(.plugins[]; .version == $v)' .claude-plugin/marketplace.json >/dev/null ||
+            { echo "::error::marketplace.json and plugin.json have different versions"; exit 1; }
+          grep -qF "## [$version]" CHANGELOG.md ||
+            { echo "::error::CHANGELOG.md has no section for $version"; exit 1; }
+          for dir in skills/*/; do
+            name="$(basename "$dir")"
+            head="$(awk 'NR==1 && $0!="---"{exit} /^---$/{n++; next} n==1' "$dir/SKILL.md")"
+            grep -qx "name: $name" <<<"$head" || { echo "::error file=${dir}SKILL.md::name is not $name"; exit 1; }
+            grep -q '^description: .' <<<"$head" || { echo "::error file=${dir}SKILL.md::no description"; exit 1; }
+          done
+      - name: Build
+        run: |
+          set -euo pipefail
+          [ "${TAG#v}" = "$(jq -r .version .claude-plugin/plugin.json)" ] ||
+            { echo "::error::the tag does not match plugin.json"; exit 1; }
+          mkdir -p dist
+          git archive --format=zip --prefix="arvancloud-agent-skills/" -o "dist/arvancloud-agent-skills-${TAG#v}.zip" "$TAG"
+          (cd dist && sha256sum -- *.zip > SHA256SUMS)
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # The section of this version in the changelog.
+          awk -v v="[${TAG#v}]" '/^## /{f=index($0,v)>0; next} /^\[/{f=0} f' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          [ -s "$RUNNER_TEMP/notes.md" ] || { echo "::error::CHANGELOG.md has no section for $TAG"; exit 1; }
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release upload "$TAG" dist/* --clobber
