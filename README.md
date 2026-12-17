@@ -67,8 +67,7 @@ git clone --branch v0.1.0 https://github.com/Panahifarah/arvancloud-agent-skills
 mkdir -p ~/.claude/skills && cp -r arvancloud-agent-skills/skills/* ~/.claude/skills/
 ```
 
-Sources: [GitHub](https://github.com/Panahifarah/arvancloud-agent-skills) (releases) and
-[Gitea](https://src.panahifar.ir/ahp/arvancloud-agent-skills) (primary). Changes: [CHANGELOG.md](CHANGELOG.md).
+Source: [GitHub](https://github.com/Panahifarah/arvancloud-agent-skills). Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 Issues and pull requests are welcome. When a tool changes upstream, update the skill and state which server version you checked against.
